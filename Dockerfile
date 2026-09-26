@@ -18,7 +18,7 @@ WORKDIR /app
 COPY package.json ./
 RUN npm install --omit=dev && npm cache clean --force
 
-COPY server.js ./
+COPY server.js reset-password.js ./
 COPY --from=client-builder /app/client/dist ./client/dist
 
 RUN mkdir -p /app/data && chown -R appuser:appgroup /app

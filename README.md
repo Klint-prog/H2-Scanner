@@ -103,6 +103,26 @@ h2-visa-scanner/
 
 ---
 
+## 🔑 Recuperação de Senha
+
+Se esquecer a senha, use o script `reset-password.js`:
+
+```bash
+# Listar usuários
+docker exec -it h2-visa-scanner node reset-password.js --list
+
+# Redefinir senha
+docker exec -it h2-visa-scanner node reset-password.js admin novaSenha123
+```
+
+Sem Docker (executando localmente):
+```bash
+node reset-password.js --list
+node reset-password.js admin novaSenha123
+```
+
+---
+
 ## 🔒 Segurança
 
 - As chaves de API são armazenadas **apenas no servidor proxy** e nunca expostas ao browser

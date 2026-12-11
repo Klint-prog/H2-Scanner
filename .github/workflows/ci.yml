@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Install, check, and build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+
+      - name: Install server dependencies
+        run: npm ci
+
+      - name: Install client dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Lint and test when scripts exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          run_if_present() {
+            local dir="$1"
+            local script="$2"
+            if node -e 'const p=require(require("path").resolve(process.argv[1])); process.exit(p.scripts && Object.prototype.hasOwnProperty.call(p.scripts, process.argv[2]) ? 0 : 1)' "${dir}/package.json" "${script}"; then
+              echo "Running npm run ${script} in ${dir}"
+              npm --prefix "${dir}" run "${script}"
+            else
+              echo "No ${script} script in ${dir}; skipping."
+            fi
+          }
+          run_if_present "." lint
+          run_if_present "." test
+          run_if_present "client" lint
+          run_if_present "client" test
+
+      - name: Build client
+        working-directory: client
+        run: npm run build
